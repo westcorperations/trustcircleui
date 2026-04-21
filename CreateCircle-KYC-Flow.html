@@ -1,0 +1,1133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TrustCircle — Create Circle · KYC Flow (Unverified + Verified)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink:      #0E1511;
+    --ink-2:    #2A352E;
+    --ink-3:    #5A6B62;
+    --ink-4:    #8C9A92;
+    --bone:     #F5F2EA;
+    --bone-2:   #EBE6D9;
+    --card:     #FFFFFF;
+    --emerald:  #0D5B3F;
+    --emerald-d:#074430;
+    --emerald-l:#1A7D5A;
+    --mint:     #C9E7D6;
+    --mint-2:   #E3F2EA;
+    --amber:    #D69E2E;
+    --amber-l:  #F5E2B3;
+    --ruby:     #A33A2F;
+    --ruby-l:   #F2D4CF;
+    --stroke:   rgba(14,21,17,0.08);
+    --stroke-2: rgba(14,21,17,0.14);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background: var(--bone);
+    color: var(--ink);
+    font-family: 'Geist', -apple-system, system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    letter-spacing: -0.005em;
+    min-height: 100vh;
+  }
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background-image:
+      radial-gradient(circle at 15% 30%, rgba(13,91,63,0.035) 0, transparent 40%),
+      radial-gradient(circle at 85% 70%, rgba(214,158,46,0.04) 0, transparent 35%);
+    pointer-events: none; z-index: 0;
+  }
+
+  /* Top header */
+  .page-header {
+    position: sticky; top: 0; z-index: 100;
+    background: rgba(245,242,234,0.92);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--stroke);
+    padding: 14px 32px;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .page-header .wordmark {
+    font-family: 'Bricolage Grotesque', serif;
+    font-size: 20px; letter-spacing: -0.03em; font-weight: 600;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .page-header .wordmark-dot {
+    width: 16px; height: 16px; border-radius: 50%;
+    background: var(--emerald);
+  }
+  .page-header .meta {
+    font-size: 11px; color: var(--ink-3); letter-spacing: 0.04em;
+    text-transform: uppercase; font-family: monospace;
+  }
+
+  /* KYC toggle */
+  .kyc-toggle {
+    display: flex; gap: 4px; background: var(--bone-2);
+    padding: 4px; border-radius: 999px;
+  }
+  .kyc-toggle button {
+    font-size: 13px; font-weight: 500; padding: 7px 16px;
+    border-radius: 999px; cursor: pointer; color: var(--ink-3);
+    border: 0; background: transparent; font-family: inherit;
+    transition: all 0.2s;
+  }
+  .kyc-toggle button.active {
+    background: var(--ink); color: var(--bone);
+  }
+
+  /* Main layout */
+  .main {
+    position: relative; z-index: 1;
+    max-width: 1400px; margin: 0 auto;
+    padding: 40px 32px 60px;
+  }
+
+  /* Section header */
+  .section-header {
+    margin-bottom: 28px;
+  }
+  .section-header .label {
+    font-size: 10px; font-weight: 700; color: var(--ink-3);
+    letter-spacing: 0.14em; text-transform: uppercase; margin-bottom: 6px;
+  }
+  .section-header h1 {
+    font-family: 'Bricolage Grotesque', serif;
+    font-size: 36px; letter-spacing: -0.03em; font-weight: 400;
+    line-height: 1.1; margin-bottom: 8px;
+  }
+  .section-header p {
+    font-size: 14px; color: var(--ink-3); line-height: 1.5; max-width: 560px;
+  }
+
+  /* Flow diagram */
+  .flow-diagram {
+    display: flex; align-items: center; gap: 0;
+    margin-bottom: 40px; flex-wrap: wrap;
+    padding: 24px 0;
+  }
+  .flow-step {
+    display: flex; flex-direction: column; align-items: center; gap: 8px;
+    min-width: 110px;
+  }
+  .flow-step .dot {
+    width: 40px; height: 40px; border-radius: 12px;
+    display: grid; place-items: center;
+    font-size: 14px; font-weight: 700; color: #fff;
+    transition: all 0.3s;
+  }
+  .flow-step .dot.active { transform: scale(1.1); }
+  .flow-step .name {
+    font-size: 11px; font-weight: 600; color: var(--ink-2);
+    text-align: center; max-width: 100px;
+  }
+  .flow-step .name.active { color: var(--ink); font-weight: 700; }
+  .flow-arrow {
+    width: 40px; height: 2px; background: var(--bone-2);
+    position: relative; flex-shrink: 0;
+  }
+  .flow-arrow::after {
+    content: ''; position: absolute; right: -1px; top: -4px;
+    border: 5px solid transparent;
+    border-left: 6px solid var(--bone-2);
+  }
+  .flow-arrow.done { background: var(--emerald); }
+  .flow-arrow.done::after { border-left-color: var(--emerald); }
+
+  /* Phones side by side */
+  .phones-row {
+    display: flex; gap: 40px; justify-content: center;
+    flex-wrap: wrap; align-items: flex-start;
+  }
+  .phone-wrapper {
+    display: flex; flex-direction: column; align-items: center; gap: 14px;
+  }
+  .phone-label {
+    font-size: 11px; font-weight: 600; letter-spacing: 0.1em;
+    text-transform: uppercase; color: var(--ink-3);
+    font-family: monospace;
+  }
+  .state-pill {
+    display: inline-flex; align-items: center; gap: 5px;
+    padding: 4px 10px; border-radius: 999px; font-size: 10px; font-weight: 700;
+    letter-spacing: 0.08em; text-transform: uppercase;
+  }
+  .state-pill.unverified { background: #FDF2D8; color: #6A4A0F; }
+  .state-pill.verified { background: #C9E7D6; color: #074430; }
+
+  /* Annotation */
+  .annotation {
+    margin-top: 32px;
+    background: var(--card); border: 1px solid var(--stroke);
+    border-radius: 18px; padding: 20px 24px;
+    max-width: 700px; margin-left: auto; margin-right: auto;
+  }
+  .annotation h3 {
+    font-family: 'Bricolage Grotesque', serif;
+    font-size: 18px; font-weight: 500; letter-spacing: -0.02em;
+    margin-bottom: 10px;
+  }
+  .annotation p, .annotation li {
+    font-size: 13px; color: var(--ink-2); line-height: 1.6;
+  }
+  .annotation ul { padding-left: 18px; margin-top: 8px; }
+  .annotation li { margin-bottom: 4px; }
+</style>
+</head>
+<body>
+
+<!-- Header -->
+<div class="page-header">
+  <div style="display:flex;align-items:center;gap:14px">
+    <div class="wordmark">
+      <div class="wordmark-dot"></div>
+      <span>TrustCircle</span>
+    </div>
+    <span class="meta">Create Circle · KYC Flow</span>
+  </div>
+  <div class="kyc-toggle" id="kyc-toggle">
+    <button class="active" data-tier="0">Unverified</button>
+    <button data-tier="1">Tier 1 (NIN)</button>
+    <button data-tier="2">Tier 2 (BVN)</button>
+    <button data-tier="3">Tier 3 (Full)</button>
+  </div>
+</div>
+
+<div class="main">
+  <!-- Section header -->
+  <div class="section-header">
+    <div class="label">Interaction Flow</div>
+    <h1>Create Circle — both KYC states</h1>
+    <p>
+      When an unverified user taps "Create circle," they hit the VerifyGate screen.
+      Verified users (Tier 1+) proceed directly to the mode picker and multi-step creation flow.
+      Toggle the KYC tier above to see how the experience changes.
+    </p>
+  </div>
+
+  <!-- Flow diagram -->
+  <div class="flow-diagram" id="flow-diagram"></div>
+
+  <!-- Phones -->
+  <div class="phones-row" id="phones-row"></div>
+
+  <!-- Annotation -->
+  <div class="annotation" id="annotation"></div>
+</div>
+
+<!-- React via CDN -->
+<script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
+<script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
+<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+<script type="text/babel">
+// ─────────────────────────────────────────────────────────
+// Tokens & Data
+// ─────────────────────────────────────────────────────────
+const NGN = (n) => '₦' + Math.round(n).toLocaleString('en-NG');
+const kNGN = (n) => {
+  if (n >= 1_000_000) return '₦' + (n/1_000_000).toFixed(1).replace(/\.0$/,'') + 'M';
+  if (n >= 1_000) return '₦' + (n/1_000).toFixed(0) + 'k';
+  return '₦' + n;
+};
+window.NGN = NGN;
+window.kNGN = kNGN;
+
+const PERSONAS = {
+  me: { name:'Temi Adebayo', handle:'@temi', initials:'TA', color:'#0D5B3F', role:'Product designer · Lagos' },
+  1: { name:'Chioma Okafor', initials:'CO', color:'#A94A28', role:'Balogun market' },
+  2: { name:'Ibrahim Musa', initials:'IM', color:'#2B5D7A', role:'Uber driver' },
+  3: { name:'Ngozi Eze', initials:'NE', color:'#7A2B5D', role:'Fashion designer' },
+  4: { name:'Tunde Bakare', initials:'TB', color:'#2E3B8A', role:'Software eng' },
+  5: { name:'Aisha Bello', initials:'AB', color:'#D69E2E', role:'Pharmacy student' },
+  6: { name:'Femi Ojo', initials:'FO', color:'#1A7D5A', role:'Barber · Yaba' },
+  7: { name:'Sade Lawal', initials:'SL', color:'#A33A2F', role:'Event planner' },
+};
+window.PERSONAS = PERSONAS;
+
+// ─────────────────────────────────────────────────────────
+// Primitives
+// ─────────────────────────────────────────────────────────
+function Icon({ name, size=20, color='currentColor' }) {
+  const s = size, sw=1.8;
+  const p = { fill:'none', stroke:color, strokeWidth:sw, strokeLinecap:'round', strokeLinejoin:'round' };
+  const paths = {
+    home: <><path d="M3 10l9-7 9 7v10a2 2 0 0 1-2 2h-4v-6h-6v6H5a2 2 0 0 1-2-2V10z" {...p}/></>,
+    circles: <><circle cx="9" cy="12" r="5" {...p}/><circle cx="15" cy="12" r="5" {...p}/></>,
+    bell: <><path d="M6 8a6 6 0 0 1 12 0c0 7 3 8 3 8H3s3-1 3-8zM10 21a2 2 0 0 0 4 0" {...p}/></>,
+    user: <><circle cx="12" cy="8" r="4" {...p}/><path d="M4 21c0-4 4-7 8-7s8 3 8 7" {...p}/></>,
+    plus: <><path d="M12 5v14M5 12h14" {...p}/></>,
+    check: <><path d="M5 13l4 4L19 7" {...p}/></>,
+    close: <><path d="M6 6l12 12M18 6L6 18" {...p}/></>,
+    chevR: <><path d="M9 6l6 6-6 6" {...p}/></>,
+    chevL: <><path d="M15 6l-6 6 6 6" {...p}/></>,
+    chevD: <><path d="M6 9l6 6 6-6" {...p}/></>,
+    shield: <><path d="M12 2l8 3v7c0 5-4 9-8 10-4-1-8-5-8-10V5l8-3z" {...p}/></>,
+    coin: <><circle cx="12" cy="12" r="9" {...p}/><path d="M9 9h4a2 2 0 0 1 0 4H9m0 0v4m3-4v4M9 9v-2" {...p}/></>,
+    bolt: <><path d="M13 2L4 13h7l-1 9 9-11h-7l1-9z" {...p}/></>,
+    lock: <><rect x="4" y="10" width="16" height="11" rx="2" {...p}/><path d="M8 10V6a4 4 0 0 1 8 0v4" {...p}/></>,
+    info: <><circle cx="12" cy="12" r="9" {...p}/><path d="M12 11v6m0-10v.01" {...p}/></>,
+    arrowR: <><path d="M4 12h16m-7-7l7 7-7 7" {...p}/></>,
+    users: <><circle cx="9" cy="9" r="3" {...p}/><path d="M3 19c0-3 3-5 6-5s6 2 6 5M16 4a3 3 0 0 1 0 6M18 19c0-2-1-4-4-4.5" {...p}/></>,
+    calendar: <><rect x="3" y="5" width="18" height="16" rx="2" {...p}/><path d="M3 10h18M8 3v4M16 3v4" {...p}/></>,
+    search: <><circle cx="11" cy="11" r="7" {...p}/><path d="M20 20l-4-4" {...p}/></>,
+  };
+  return <svg width={s} height={s} viewBox="0 0 24 24">{paths[name]}</svg>;
+}
+
+function Avatar({ id, size=36, ring }) {
+  const p = PERSONAS[id] || PERSONAS.me;
+  return (
+    <div style={{
+      width: size, height: size, borderRadius:'50%',
+      background: p.color, color:'#fff',
+      display:'flex', alignItems:'center', justifyContent:'center',
+      fontSize: size*0.38, fontWeight: 600, letterSpacing:'-0.02em',
+      flexShrink: 0,
+      boxShadow: ring ? `0 0 0 2px ${ring}, 0 0 0 4px ${p.color}` : 'none',
+    }}>{p.initials}</div>
+  );
+}
+
+function AvatarStack({ ids, size=26, max=5 }) {
+  const shown = ids.slice(0, max);
+  const extra = ids.length - shown.length;
+  return (
+    <div style={{display:'flex', alignItems:'center'}}>
+      {shown.map((id,i)=>(
+        <div key={i} style={{marginLeft: i===0?0:-size*0.32, border:'2px solid #fff', borderRadius:'50%'}}>
+          <Avatar id={id} size={size}/>
+        </div>
+      ))}
+      {extra > 0 && (
+        <div style={{
+          marginLeft:-size*0.32, width:size, height:size, borderRadius:'50%',
+          background:'#EBE6D9', color:'#2A352E',
+          border:'2px solid #fff',
+          display:'flex', alignItems:'center', justifyContent:'center',
+          fontSize: size*0.36, fontWeight: 600,
+        }}>+{extra}</div>
+      )}
+    </div>
+  );
+}
+
+function Pill({ children, tone='neutral', size='sm' }) {
+  const tones = {
+    neutral: { bg:'#EBE6D9', fg:'#2A352E' },
+    mint:    { bg:'#C9E7D6', fg:'#074430' },
+    amber:   { bg:'#F5E2B3', fg:'#6A4A0F' },
+    ruby:    { bg:'#F2D4CF', fg:'#6E2017' },
+    ink:     { bg:'#0E1511', fg:'#F5F2EA' },
+  };
+  const t = tones[tone] || tones.neutral;
+  const sizes = { xs:{fs:10,pad:'3px 7px'}, sm:{fs:11,pad:'4px 10px'}, md:{fs:12,pad:'6px 12px'} };
+  const s = sizes[size];
+  return (
+    <span style={{
+      display:'inline-flex', alignItems:'center', gap:4,
+      background:t.bg, color:t.fg, borderRadius: 999,
+      padding: s.pad, fontSize: s.fs, fontWeight:600, whiteSpace:'nowrap',
+    }}>{children}</span>
+  );
+}
+
+function Button({ children, variant='primary', full, onClick, disabled }) {
+  const styles = {
+    primary: { bg:'var(--emerald)', fg:'#fff', bd:'none' },
+    ink:     { bg:'#0E1511', fg:'#F5F2EA', bd:'none' },
+    light:   { bg:'#EBE6D9', fg:'#0E1511', bd:'none' },
+    ghost:   { bg:'transparent', fg:'#0E1511', bd:'1px solid rgba(14,21,17,0.14)' },
+  };
+  const s = styles[variant];
+  return (
+    <button onClick={onClick} disabled={disabled} style={{
+      display:'inline-flex', alignItems:'center', justifyContent:'center', gap:8,
+      background: s.bg, color: s.fg, border: s.bd,
+      padding:'14px 20px', borderRadius: 14, fontSize:15, fontWeight:600,
+      fontFamily:'inherit', cursor: disabled?'not-allowed':'pointer',
+      width: full?'100%':'auto', letterSpacing:'-0.01em',
+      opacity: disabled?0.5:1,
+    }}>{children}</button>
+  );
+}
+
+function Card({ children, pad=16, bg='#fff', radius=16, style={} }) {
+  return (
+    <div style={{
+      background: bg, borderRadius: radius,
+      padding: pad, border:'1px solid rgba(14,21,17,0.06)',
+      ...style,
+    }}>{children}</div>
+  );
+}
+
+function TopBar({ title, onBack, subtitle }) {
+  return (
+    <div style={{
+      padding:'14px 18px 10px', background:'#F5F2EA',
+      borderBottom:'1px solid rgba(14,21,17,0.06)',
+      display:'flex', alignItems:'center', gap:10, minHeight:52,
+    }}>
+      {onBack && (
+        <button onClick={onBack} style={{
+          width:36, height:36, borderRadius:12, border:'none', background:'rgba(14,21,17,0.04)',
+          display:'grid', placeItems:'center', cursor:'pointer', flexShrink:0,
+        }}>
+          <Icon name="chevL" size={18}/>
+        </button>
+      )}
+      <div style={{flex:1, minWidth:0}}>
+        {subtitle && <div style={{fontSize:10, fontWeight:600, color:'#5A6B62', letterSpacing:'0.1em', textTransform:'uppercase'}}>{subtitle}</div>}
+        <div style={{fontSize:17, fontWeight:700, color:'#0E1511', letterSpacing:'-0.02em', overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap'}}>{title}</div>
+      </div>
+    </div>
+  );
+}
+
+function Screen({ children, bg='#F5F2EA', pad=true }) {
+  return (
+    <div style={{
+      minHeight:'100%', background: bg,
+      padding: pad ? '0 0 20px' : 0,
+      display:'flex', flexDirection:'column',
+    }}>{children}</div>
+  );
+}
+
+// ─────────────────────────────────────────────────────────
+// Phone frame
+// ─────────────────────────────────────────────────────────
+function Phone({ children, width=370, height=720 }) {
+  return (
+    <div style={{
+      width, height, background:'#1A1D1C', borderRadius: 40, padding: 9,
+      boxShadow: '0 40px 90px rgba(14,21,17,0.22), 0 0 0 1px rgba(14,21,17,0.15)',
+    }}>
+      <div style={{
+        width:'100%', height:'100%', background:'#F5F2EA', borderRadius:32,
+        overflow:'hidden', display:'flex', flexDirection:'column',
+      }}>
+        <div style={{
+          flexShrink:0, padding:'10px 14px 8px',
+          background:'rgba(245,242,234,0.94)',
+          borderBottom:'1px solid rgba(14,21,17,0.06)',
+          display:'flex', alignItems:'center', gap:8,
+        }}>
+          <div style={{fontSize:11, fontWeight:600, color:'#0E1511', width:40}}>9:41</div>
+          <div style={{
+            flex:1, height:24, borderRadius:6, background:'#EBE6D9',
+            display:'flex', alignItems:'center', justifyContent:'center', gap:4,
+            fontSize:10.5, color:'#2A352E',
+          }}>
+            <svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="#1A7D5A" strokeWidth="2.5"><path d="M8 11V7a4 4 0 0 1 8 0v4M5 11h14v9H5z"/></svg>
+            trustcircle.ng
+          </div>
+          <div style={{display:'flex', gap:3, alignItems:'center', color:'#0E1511'}}>
+            <svg width="14" height="9" viewBox="0 0 14 9"><rect x="0" y="5" width="2" height="4" rx="0.5" fill="currentColor"/><rect x="3" y="3.5" width="2" height="5.5" rx="0.5" fill="currentColor"/><rect x="6" y="2" width="2" height="7" rx="0.5" fill="currentColor"/><rect x="9" y="0" width="2" height="9" rx="0.5" fill="currentColor" opacity="0.4"/></svg>
+          </div>
+        </div>
+        <div style={{flex:1, overflow:'auto'}}>{children}</div>
+        <div style={{height:20, flexShrink:0, display:'flex', alignItems:'center', justifyContent:'center'}}>
+          <div style={{width:120, height:4, borderRadius:999, background:'rgba(14,21,17,0.2)'}}/>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ─────────────────────────────────────────────────────────
+// VerifyGate — shown to unverified (tier 0) users
+// ─────────────────────────────────────────────────────────
+function VerifyGate({ goTo, action = 'transact' }) {
+  return (
+    <div style={{minHeight:'100%', display:'flex', flexDirection:'column', background:'#F5F2EA'}}>
+      <div style={{padding:'14px 18px 0'}}>
+        <button onClick={()=>goTo('home')} style={{
+          background:'rgba(14,21,17,0.04)', border:'none', borderRadius:10,
+          padding:'8px 12px', cursor:'pointer', fontFamily:'inherit',
+          fontSize:12, fontWeight:600, color:'#0E1511',
+          display:'flex', alignItems:'center', gap:6,
+        }}>
+          <Icon name="chevL" size={14}/> Back
+        </button>
+      </div>
+      <div style={{flex:1, display:'flex', flexDirection:'column', justifyContent:'center', padding:'20px 22px 40px'}}>
+        <div style={{
+          width:72, height:72, borderRadius:22,
+          background:'#0E1511', color:'#D69E2E',
+          display:'grid', placeItems:'center', marginBottom:22,
+        }}>
+          <Icon name="lock" size={32} color="#D69E2E"/>
+        </div>
+        <div style={{
+          fontSize:11, fontWeight:700, color:'#6A4A0F', letterSpacing:'0.14em',
+          textTransform:'uppercase', marginBottom:8,
+        }}>Verification required</div>
+        <h2 style={{
+          fontFamily:'Bricolage Grotesque, serif', fontSize:28, lineHeight:1.1,
+          letterSpacing:'-0.025em', margin:'0 0 12px', fontWeight:400,
+        }}>
+          Verify your identity to {action}
+        </h2>
+        <p style={{fontSize:14, color:'#2A352E', lineHeight:1.5, margin:'0 0 28px'}}>
+          CBN requires identity verification for all financial transactions in Nigeria. Add your NIN — it takes under a minute.
+        </p>
+        <Button variant="ink" full onClick={()=>goTo('verify')}>
+          Verify with NIN
+        </Button>
+        <div style={{
+          marginTop:14, display:'flex', alignItems:'center', gap:6, justifyContent:'center',
+          fontSize:11, color:'#5A6B62',
+        }}>
+          <Icon name="shield" size={12} color="#5A6B62"/>
+          Encrypted · verified instantly via NIMC
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ─────────────────────────────────────────────────────────
+// Create Circle Screens (verified users)
+// ─────────────────────────────────────────────────────────
+function MiniTag({ children }) {
+  return (
+    <span style={{
+      fontSize:10, fontWeight:600, padding:'3px 8px', borderRadius:999,
+      background:'rgba(14,21,17,0.04)', color:'#2A352E',
+    }}>{children}</span>
+  );
+}
+
+const modeCardStyle = {
+  width:'100%', display:'flex', alignItems:'center', gap:14,
+  background:'#fff', border:'1px solid rgba(14,21,17,0.08)',
+  borderRadius:18, padding:16, cursor:'pointer', fontFamily:'inherit',
+};
+const modeIconBox = (tone) => ({
+  width:54, height:54, borderRadius:14, flexShrink:0,
+  background: tone==='emerald' ? '#0D5B3F' : '#F5E2B3',
+  display:'grid', placeItems:'center',
+});
+
+function ScreenCreateModePicker({ goTo, onPick }) {
+  return (
+    <Screen>
+      <TopBar title="New circle" onBack={()=>goTo('home')}/>
+      <div style={{padding:'8px 18px 24px'}}>
+        <h2 style={{fontFamily:'Bricolage Grotesque, serif', fontSize:26, letterSpacing:'-0.02em', margin:'6px 0 6px', fontWeight:500, lineHeight:1.1}}>
+          What kind of circle?
+        </h2>
+        <p style={{fontSize:13, color:'#5A6B62', margin:'0 0 22px'}}>Both are private and invite-only.</p>
+
+        <button onClick={()=>onPick('rotating')} style={modeCardStyle}>
+          <div style={modeIconBox('emerald')}>
+            <svg width="32" height="32" viewBox="0 0 32 32">
+              <circle cx="16" cy="16" r="11" fill="none" stroke="#F5F2EA" strokeWidth="1.5" strokeDasharray="2 3"/>
+              {[0,1,2,3,4].map(i=>{
+                const a = -Math.PI/2 + 2*Math.PI*i/5;
+                return <circle key={i} cx={16+11*Math.cos(a)} cy={16+11*Math.sin(a)} r="3" fill={i===2?'#D69E2E':'#F5F2EA'}/>;
+              })}
+            </svg>
+          </div>
+          <div style={{flex:1, textAlign:'left'}}>
+            <div style={{fontSize:10, fontWeight:700, color:'#0D5B3F', letterSpacing:'0.14em', textTransform:'uppercase', marginBottom:4}}>Classic Ajo</div>
+            <div style={{fontFamily:'Bricolage Grotesque, serif', fontSize:20, letterSpacing:'-0.02em', fontWeight:500, marginBottom:4}}>Rotating circle</div>
+            <div style={{fontSize:12, color:'#5A6B62', lineHeight:1.5}}>
+              Everyone pays the same amount every cycle. One member takes the full pool each round.
+            </div>
+            <div style={{marginTop:10, display:'flex', gap:6, flexWrap:'wrap'}}>
+              <MiniTag>Monthly savings</MiniTag>
+              <MiniTag>Rent fund</MiniTag>
+            </div>
+          </div>
+          <Icon name="chevR" size={16} color="#8C9A92"/>
+        </button>
+
+        <button onClick={()=>onPick('pool')} style={{...modeCardStyle, marginTop:12}}>
+          <div style={modeIconBox('amber')}>
+            <svg width="32" height="32" viewBox="0 0 32 32">
+              <path d="M16 4 L27 24 L5 24 Z" fill="none" stroke="#6A4A0F" strokeWidth="1.5" strokeLinejoin="round"/>
+              <path d="M10 24 L27 24 L24 18 L12 18 Z" fill="#D69E2E"/>
+              <circle cx="16" cy="13" r="1.5" fill="#6A4A0F"/>
+            </svg>
+          </div>
+          <div style={{flex:1, textAlign:'left'}}>
+            <div style={{fontSize:10, fontWeight:700, color:'#D69E2E', letterSpacing:'0.14em', textTransform:'uppercase', marginBottom:4}}>New</div>
+            <div style={{fontFamily:'Bricolage Grotesque, serif', fontSize:20, letterSpacing:'-0.02em', fontWeight:500, marginBottom:4}}>Pool toward a goal</div>
+            <div style={{fontSize:12, color:'#5A6B62', lineHeight:1.5}}>
+              Everyone chips in toward a shared goal. Money unlocks when you hit the target.
+            </div>
+            <div style={{marginTop:10, display:'flex', gap:6, flexWrap:'wrap'}}>
+              <MiniTag>Group trip</MiniTag>
+              <MiniTag>Wedding gift</MiniTag>
+            </div>
+          </div>
+          <Icon name="chevR" size={16} color="#8C9A92"/>
+        </button>
+
+        <div style={{marginTop:20, padding:'12px 14px', background:'rgba(14,21,17,0.03)', borderRadius:12, display:'flex', gap:10, alignItems:'flex-start'}}>
+          <Icon name="lock" size={14} color="#5A6B62"/>
+          <div style={{fontSize:11, color:'#5A6B62', lineHeight:1.5}}>
+            All circles on TrustCircle are <b>private</b>. Only people you invite can see or join.
+          </div>
+        </div>
+      </div>
+    </Screen>
+  );
+}
+
+// ─── Rotating basics step ───
+const inputCss = {
+  background:'#fff', border:'1px solid rgba(14,21,17,0.1)', borderRadius:14,
+  padding:'14px 16px', fontSize:17, fontFamily:'inherit', width:'100%',
+  outline:'none', color:'#0E1511',
+};
+const stepperBtn = {
+  width:36, height:36, borderRadius:'50%', border:'1px solid rgba(14,21,17,0.1)',
+  background:'#fff', fontSize:18, fontWeight:600, color:'#0E1511',
+  cursor:'pointer', fontFamily:'inherit',
+};
+
+function Field({ label, children, hint }) {
+  return (
+    <div style={{marginBottom:14}}>
+      <div style={{fontSize:11, fontWeight:700, color:'#5A6B62', letterSpacing:'0.1em', textTransform:'uppercase', marginBottom:6}}>{label}</div>
+      {children}
+      {hint && <div style={{fontSize:11, color:'#5A6B62', marginTop:6}}>{hint}</div>}
+    </div>
+  );
+}
+
+function CreateRotatingBasics({ form, setForm }) {
+  return (
+    <div>
+      <h2 style={{fontFamily:'Bricolage Grotesque, serif', fontSize:24, letterSpacing:'-0.02em', margin:'6px 0 16px', fontWeight:500}}>The basics</h2>
+      <Field label="Circle name">
+        <input value={form.name} onChange={e=>setForm({...form, name:e.target.value})} placeholder="e.g. Jollof Fridays" style={inputCss}/>
+      </Field>
+      <Field label="How much per contribution" hint="Each member contributes this every cycle.">
+        <div style={inputCss}>
+          <div style={{display:'flex', alignItems:'baseline', gap:2}}>
+            <span style={{fontFamily:'Bricolage Grotesque, serif', fontSize:30, color:'#5A6B62'}}>₦</span>
+            <span style={{fontFamily:'Bricolage Grotesque, serif', fontSize:34, letterSpacing:'-0.02em'}}>{form.amount.toLocaleString()}</span>
+          </div>
+        </div>
+        <div style={{display:'flex', gap:6, marginTop:8, flexWrap:'wrap'}}>
+          {[5000,10000,25000,50000,100000].map(v=>(
+            <button key={v} onClick={()=>setForm({...form, amount:v})} style={{
+              padding:'7px 12px', borderRadius:999,
+              border:'1px solid '+(form.amount===v?'#0E1511':'rgba(14,21,17,0.14)'),
+              background: form.amount===v ? '#0E1511' : '#fff',
+              color: form.amount===v ? '#F5F2EA' : '#0E1511',
+              fontFamily:'inherit', fontSize:12, fontWeight:600, cursor:'pointer',
+            }}>{kNGN(v)}</button>
+          ))}
+        </div>
+      </Field>
+      <Field label="How often">
+        <div style={{display:'grid', gridTemplateColumns:'repeat(3,1fr)', gap:6}}>
+          {['Daily','Weekly','Monthly'].map(f=>(
+            <button key={f} onClick={()=>setForm({...form, frequency:f})} style={{
+              padding:'14px 0', borderRadius:12,
+              border:'1px solid '+(form.frequency===f?'#0E1511':'rgba(14,21,17,0.1)'),
+              background: form.frequency===f ? '#0E1511' : '#fff',
+              color: form.frequency===f ? '#F5F2EA' : '#0E1511',
+              fontFamily:'inherit', fontSize:13, fontWeight:600, cursor:'pointer',
+            }}>{f}</button>
+          ))}
+        </div>
+      </Field>
+      <Field label={`Members — ${form.members}`} hint={`Total pool per cycle: ${NGN(form.amount * form.members)}`}>
+        <div style={{display:'flex', alignItems:'center', gap:14}}>
+          <button onClick={()=>setForm({...form, members: Math.max(3, form.members-1)})} style={stepperBtn}>−</button>
+          <div style={{flex:1, display:'flex', gap:3}}>
+            {Array.from({length:12}).map((_,i)=>(
+              <div key={i} style={{flex:1, height:6, borderRadius:2, background: i<form.members ? '#0D5B3F' : 'rgba(14,21,17,0.08)'}}/>
+            ))}
+          </div>
+          <button onClick={()=>setForm({...form, members: Math.min(12, form.members+1)})} style={stepperBtn}>+</button>
+        </div>
+      </Field>
+    </div>
+  );
+}
+
+// ─── Turn Order step ───
+const orderBtn = (disabled) => ({
+  width:28, height:20, borderRadius:6,
+  background: disabled ? 'rgba(14,21,17,0.03)' : '#EBE6D9',
+  color: disabled ? '#C5CCC8' : '#0E1511',
+  border:'none', fontSize:10, fontFamily:'inherit',
+  cursor: disabled ? 'default' : 'pointer',
+  display:'grid', placeItems:'center',
+});
+
+function CreateRotatingOrder({ form, setForm }) {
+  const [order, setOrder] = React.useState(form.invited);
+  const move = (i, dir) => {
+    const next = [...order];
+    const swap = i + dir;
+    if (swap < 0 || swap >= next.length) return;
+    [next[i], next[swap]] = [next[swap], next[i]];
+    setOrder(next);
+    setForm({...form, invited:next});
+  };
+  const totalPool = form.amount * form.members;
+
+  return (
+    <div>
+      <h2 style={{fontFamily:'Bricolage Grotesque, serif', fontSize:24, letterSpacing:'-0.02em', margin:'6px 0 6px', fontWeight:500}}>You set the turn order</h2>
+      <p style={{fontSize:13, color:'#5A6B62', margin:'0 0 16px'}}>
+        Turn 1 collects the pool first.
+      </p>
+      <div style={{padding:'10px 14px', background:'#0E1511', color:'#F5F2EA', borderRadius:12, display:'flex', alignItems:'center', gap:10, marginBottom:14}}>
+        <div style={{fontSize:10, fontWeight:700, color:'rgba(245,242,234,0.5)', letterSpacing:'0.12em', textTransform:'uppercase'}}>Each turn collects</div>
+        <div style={{flex:1}}/>
+        <div style={{fontFamily:'Bricolage Grotesque, serif', fontSize:22, letterSpacing:'-0.02em', fontWeight:500}}>{kNGN(totalPool)}</div>
+      </div>
+      <Card pad={0} radius={14} bg="#fff">
+        {order.slice(0, form.members).map((id, i) => {
+          const p = PERSONAS[id] || { name:'Open slot', role:'Not invited yet' };
+          const empty = !PERSONAS[id];
+          return (
+            <div key={i} style={{
+              display:'flex', alignItems:'center', gap:12, padding:'12px 12px 12px 14px',
+              borderBottom: i < form.members-1 ? '1px solid rgba(14,21,17,0.05)' : 'none',
+            }}>
+              <div style={{
+                width:28, height:28, borderRadius:8,
+                background: i===0 ? '#D69E2E' : 'rgba(14,21,17,0.05)',
+                color: i===0 ? '#0E1511' : '#5A6B62',
+                display:'grid', placeItems:'center',
+                fontFamily:'Bricolage Grotesque, serif', fontWeight:600, fontSize:14,
+              }}>{i+1}</div>
+              {empty ? (
+                <div style={{width:36, height:36, borderRadius:'50%', border:'1.5px dashed rgba(14,21,17,0.2)', display:'grid', placeItems:'center'}}>
+                  <Icon name="plus" size={14} color="#8C9A92"/>
+                </div>
+              ) : (
+                <Avatar id={id} size={36}/>
+              )}
+              <div style={{flex:1, minWidth:0}}>
+                <div style={{fontSize:13, fontWeight:600, color: empty?'#8C9A92':'#0E1511'}}>
+                  {id==='me' ? 'You' : p.name}
+                  {i===0 && !empty && <span style={{marginLeft:6, fontSize:9, fontWeight:700, color:'#D69E2E', letterSpacing:'0.1em', textTransform:'uppercase'}}>1st</span>}
+                </div>
+                <div style={{fontSize:11, color:'#5A6B62'}}>{p.role || ''}</div>
+              </div>
+              <div style={{display:'flex', flexDirection:'column', gap:3}}>
+                <button onClick={()=>move(i,-1)} disabled={i===0} style={orderBtn(i===0)}>▲</button>
+                <button onClick={()=>move(i,1)} disabled={i===form.members-1} style={orderBtn(i===form.members-1)}>▼</button>
+              </div>
+            </div>
+          );
+        })}
+      </Card>
+    </div>
+  );
+}
+
+// ─── Rules step ───
+function CreateRotatingRules({ form, setForm }) {
+  return (
+    <div>
+      <h2 style={{fontFamily:'Bricolage Grotesque, serif', fontSize:24, letterSpacing:'-0.02em', margin:'6px 0 16px', fontWeight:500}}>Rules</h2>
+      <Field label={`Late penalty — ${form.penalty}%`} hint="Deducted from a member's next payout if they miss a deadline.">
+        <div style={{display:'flex', gap:6}}>
+          {[0,3,5,10].map(p=>(
+            <button key={p} onClick={()=>setForm({...form, penalty:p})} style={{
+              flex:1, padding:'10px 0', borderRadius:10,
+              border:'1px solid '+(form.penalty===p?'#0E1511':'rgba(14,21,17,0.1)'),
+              background: form.penalty===p ? '#0E1511' : '#fff',
+              color: form.penalty===p ? '#F5F2EA' : '#0E1511',
+              fontFamily:'inherit', fontSize:13, fontWeight:600, cursor:'pointer',
+            }}>{p===0?'None':p+'%'}</button>
+          ))}
+        </div>
+      </Field>
+      <Field label="Auto-debit reminders">
+        {[
+          {k:'3 days before', on:true},
+          {k:'Due date · morning', on:true},
+          {k:'After missed payment', on:true},
+        ].map((r,i)=>(
+          <div key={i} style={{display:'flex', alignItems:'center', padding:'10px 14px', background:'#fff', border:'1px solid rgba(14,21,17,0.08)', borderRadius:12, marginBottom:6}}>
+            <div style={{flex:1, fontSize:13, fontWeight:500}}>{r.k}</div>
+            <div style={{width:36, height:20, borderRadius:999, background: r.on?'#0D5B3F':'rgba(14,21,17,0.12)', position:'relative'}}>
+              <div style={{position:'absolute', top:2, left: r.on?18:2, width:16, height:16, borderRadius:'50%', background:'#fff'}}/>
+            </div>
+          </div>
+        ))}
+      </Field>
+      <div style={{marginTop:6, padding:'12px 14px', background:'#E3F2EA', borderRadius:14, display:'flex', gap:10, alignItems:'flex-start'}}>
+        <Icon name="shield" size={16} color="#074430"/>
+        <div style={{fontSize:12, color:'#074430', lineHeight:1.5}}>
+          Contributions are held in escrow at a CBN-licensed bank.
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ─── Invite step ───
+function CreateRotatingInvite({ form }) {
+  return (
+    <div>
+      <h2 style={{fontFamily:'Bricolage Grotesque, serif', fontSize:24, letterSpacing:'-0.02em', margin:'6px 0 6px', fontWeight:500}}>Send invites</h2>
+      <p style={{fontSize:13, color:'#5A6B62', margin:'0 0 18px'}}>Private invite — only people with the code can see this circle.</p>
+      <Card pad={14} radius={16} bg="#0E1511" style={{color:'#F5F2EA', textAlign:'center'}}>
+        <div style={{fontSize:10, fontWeight:700, letterSpacing:'0.14em', color:'rgba(245,242,234,0.55)', textTransform:'uppercase'}}>Private invite code</div>
+        <div style={{fontFamily:'Bricolage Grotesque, serif', fontSize:34, letterSpacing:'0.08em', margin:'6px 0', fontWeight:500}}>TC-K92X</div>
+        <div style={{fontSize:11, color:'rgba(245,242,234,0.55)'}}>Expires in 72 hours</div>
+      </Card>
+      <div style={{marginTop:12, display:'grid', gridTemplateColumns:'1fr 1fr', gap:8}}>
+        <Button variant="light" full>WhatsApp</Button>
+        <Button variant="light" full>Copy link</Button>
+      </div>
+      <div style={{fontSize:11, fontWeight:700, color:'#5A6B62', letterSpacing:'0.1em', textTransform:'uppercase', marginTop:18, marginBottom:8}}>
+        From contacts
+      </div>
+      {[1,3,4].map((id,i)=>(
+        <Card key={i} pad={10} radius={12} bg="#fff" style={{marginBottom:6}}>
+          <div style={{display:'flex', alignItems:'center', gap:10}}>
+            <Avatar id={id} size={32}/>
+            <div style={{flex:1}}>
+              <div style={{fontSize:13, fontWeight:600}}>{PERSONAS[id].name}</div>
+              <div style={{fontSize:11, color:'#5A6B62'}}>Trust {[76,64,85][i]}</div>
+            </div>
+            <button style={{padding:'6px 12px', borderRadius:999, border:'1px solid rgba(14,21,17,0.14)', background:'#fff', fontFamily:'inherit', fontSize:12, fontWeight:600, cursor:'pointer'}}>Invite</button>
+          </div>
+        </Card>
+      ))}
+    </div>
+  );
+}
+
+// ─── Review step ───
+function CreateRotatingReview({ form }) {
+  const rows = [
+    ['Type', 'Rotating (private)'],
+    ['Name', form.name || 'Untitled circle'],
+    ['Contribution', NGN(form.amount)+' / '+form.frequency.toLowerCase()],
+    ['Members', form.members],
+    ['Pool per turn', NGN(form.amount * form.members)],
+    ['Turn order', 'Set by you'],
+    ['Late penalty', form.penalty+'%'],
+  ];
+  return (
+    <div>
+      <h2 style={{fontFamily:'Bricolage Grotesque, serif', fontSize:24, letterSpacing:'-0.02em', margin:'6px 0 14px', fontWeight:500}}>Review</h2>
+      <Card pad={0} radius={16} bg="#fff">
+        {rows.map((r,i)=>(
+          <div key={i} style={{
+            display:'flex', justifyContent:'space-between', padding:'12px 16px',
+            borderBottom: i<rows.length-1 ? '1px solid rgba(14,21,17,0.05)' : 'none',
+            fontSize:13, gap:10,
+          }}>
+            <span style={{color:'#5A6B62'}}>{r[0]}</span>
+            <span style={{fontWeight:600, color:'#0E1511', textAlign:'right'}}>{r[1]}</span>
+          </div>
+        ))}
+      </Card>
+      <p style={{fontSize:11, color:'#5A6B62', marginTop:14, lineHeight:1.5}}>
+        By creating this circle you agree to TrustCircle's escrow terms. A 1% service fee applies.
+      </p>
+    </div>
+  );
+}
+
+// ─── Full Rotating Flow ───
+function ScreenCreateRotating({ goTo, onBack, initialStep=0 }) {
+  const [step, setStep] = React.useState(initialStep);
+  const [form, setForm] = React.useState({
+    name: '', amount: 25000, frequency: 'Monthly', members: 6,
+    invited: ['me', 1, 4, 3, 5, 7], penalty: 5,
+  });
+  const steps = ['Basics', 'Turn order', 'Rules', 'Invite', 'Review'];
+
+  return (
+    <Screen>
+      <TopBar title="Rotating circle" onBack={()=>step===0 ? onBack() : setStep(step-1)} subtitle={`Step ${step+1} of ${steps.length}`}/>
+      <div style={{padding:'0 18px 14px', display:'flex', gap:4}}>
+        {steps.map((_,i)=>(
+          <div key={i} style={{flex:1, height:3, borderRadius:999, background: i<=step ? '#0D5B3F' : 'rgba(14,21,17,0.08)'}}/>
+        ))}
+      </div>
+      <div style={{flex:1, padding:'4px 18px 18px'}}>
+        {step===0 && <CreateRotatingBasics form={form} setForm={setForm}/>}
+        {step===1 && <CreateRotatingOrder form={form} setForm={setForm}/>}
+        {step===2 && <CreateRotatingRules form={form} setForm={setForm}/>}
+        {step===3 && <CreateRotatingInvite form={form}/>}
+        {step===4 && <CreateRotatingReview form={form}/>}
+      </div>
+      <div style={{padding:'12px 18px 16px', background:'#F5F2EA', borderTop:'1px solid rgba(14,21,17,0.06)'}}>
+        <Button variant="ink" full onClick={()=> step<4 ? setStep(step+1) : goTo('done')}>
+          {step<4 ? 'Continue' : 'Create circle'}
+        </Button>
+      </div>
+    </Screen>
+  );
+}
+
+// ─────────────────────────────────────────────────────────
+// Main App — shows both states side by side with flow diagram
+// ─────────────────────────────────────────────────────────
+function App() {
+  const [kycTier, setKycTier] = React.useState(0);
+  const [unverifiedScreen, setUnverifiedScreen] = React.useState('gate'); // gate | verify
+  const [verifiedScreen, setVerifiedScreen] = React.useState('picker'); // picker | rotating | pool
+  const [rotatingStep, setRotatingStep] = React.useState(0);
+
+  // Reset screens when tier changes
+  React.useEffect(() => {
+    setUnverifiedScreen('gate');
+    setVerifiedScreen('picker');
+    setRotatingStep(0);
+  }, [kycTier]);
+
+  // Wire up KYC toggle buttons
+  React.useEffect(() => {
+    const toggle = document.getElementById('kyc-toggle');
+    const buttons = toggle.querySelectorAll('button');
+    buttons.forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.tier === String(kycTier));
+      btn.onclick = () => setKycTier(Number(btn.dataset.tier));
+    });
+  }, [kycTier]);
+
+  const isUnverified = kycTier === 0;
+
+  // Flow steps for the diagram
+  const flowSteps = isUnverified
+    ? [
+        { name: 'Tap "Create"', color: '#0D5B3F', active: true },
+        { name: 'Verify Gate', color: '#D69E2E', active: true },
+        { name: 'KYC Flow', color: '#D69E2E', active: false },
+        { name: 'Mode Picker', color: '#8C9A92', active: false },
+        { name: 'Circle Setup', color: '#8C9A92', active: false },
+      ]
+    : [
+        { name: 'Tap "Create"', color: '#0D5B3F', active: true },
+        { name: 'Mode Picker', color: '#0D5B3F', active: true },
+        { name: 'Basics', color: rotatingStep>=0 && verifiedScreen==='rotating' ? '#0D5B3F' : '#8C9A92', active: verifiedScreen==='rotating' },
+        { name: 'Turn Order', color: rotatingStep>=1 ? '#0D5B3F' : '#8C9A92', active: rotatingStep>=1 },
+        { name: 'Rules', color: rotatingStep>=2 ? '#0D5B3F' : '#8C9A92', active: rotatingStep>=2 },
+        { name: 'Invite', color: rotatingStep>=3 ? '#0D5B3F' : '#8C9A92', active: rotatingStep>=3 },
+        { name: 'Review', color: rotatingStep>=4 ? '#0D5B3F' : '#8C9A92', active: rotatingStep>=4 },
+      ];
+
+  // Annotations
+  const annotationContent = isUnverified ? {
+    title: 'Unverified User Flow',
+    body: (
+      <>
+        <p>When an unverified user (KYC Tier 0) taps "Create circle" from the home screen, they are blocked by the <b>VerifyGate</b> — a full-screen prompt explaining that CBN requires NIN verification before financial transactions.</p>
+        <ul>
+          <li><b>VerifyGate</b> shows a lock icon, explains the requirement, and offers a single CTA: "Verify with NIN"</li>
+          <li>Tapping "Verify" routes to the KYC verification flow (Tier 1: NIN, Tier 2: BVN, Tier 3: Selfie + PoA)</li>
+          <li>The user cannot access circle creation, payments, or loans until at least Tier 1 is completed</li>
+          <li>The home screen also shows an <b>amber UnverifiedBanner</b> above the trust score card</li>
+        </ul>
+      </>
+    )
+  } : {
+    title: `Verified User Flow (Tier ${kycTier})`,
+    body: (
+      <>
+        <p>Verified users proceed directly to circle creation. The flow branches based on circle type:</p>
+        <ul>
+          <li><b>Mode Picker</b> — choose Rotating (classic ajo) or Pool (goal-based)</li>
+          <li><b>Rotating flow:</b> Basics → Turn Order → Rules → Invite → Review (5 steps)</li>
+          <li><b>Pool flow:</b> Purpose → Goal → Schedule → Invite → Review (5 steps)</li>
+          <li>Creator manually assigns turn order — no random assignment</li>
+          <li>Private invite codes (e.g. TC-K92X) expire in 72 hours, 1-time use</li>
+          <li>All contributions held in escrow at a CBN-licensed bank</li>
+        </ul>
+      </>
+    )
+  };
+
+  const noop = () => {};
+
+  return (
+    <>
+      {/* Flow diagram */}
+      <div className="flow-diagram">
+        {flowSteps.map((step, i) => (
+          <React.Fragment key={i}>
+            {i > 0 && (
+              <div className={`flow-arrow${step.active ? ' done' : ''}`}/>
+            )}
+            <div className="flow-step">
+              <div className={`dot${step.active ? ' active' : ''}`} style={{background: step.color}}>
+                {step.active ? (i+1) : <Icon name="lock" size={14} color="rgba(255,255,255,0.5)"/>}
+              </div>
+              <div className={`name${step.active ? ' active' : ''}`}>{step.name}</div>
+            </div>
+          </React.Fragment>
+        ))}
+      </div>
+
+      {/* Phones */}
+      <div className="phones-row">
+        {isUnverified ? (
+          <>
+            {/* Unverified: show VerifyGate */}
+            <div className="phone-wrapper">
+              <div style={{display:'flex', alignItems:'center', gap:8}}>
+                <span className="phone-label">Screen 1</span>
+                <span className="state-pill unverified">Unverified</span>
+              </div>
+              <Phone>
+                <VerifyGate goTo={noop} action="create a circle or pool"/>
+              </Phone>
+            </div>
+
+            {/* Show what the KYC verify screen looks like */}
+            <div className="phone-wrapper">
+              <div style={{display:'flex', alignItems:'center', gap:8}}>
+                <span className="phone-label">Screen 2</span>
+                <span className="state-pill unverified">KYC Required</span>
+              </div>
+              <Phone>
+                <Screen>
+                  <TopBar title="Verify identity" onBack={noop} subtitle="Tier 1 of 3"/>
+                  <div style={{padding:'0 18px 14px', display:'flex', gap:4}}>
+                    {[0,1,2].map(i=>(
+                      <div key={i} style={{flex:1, height:3, borderRadius:999, background: i===0 ? '#D69E2E' : 'rgba(14,21,17,0.08)'}}/>
+                    ))}
+                  </div>
+                  <div style={{padding:'4px 18px 18px'}}>
+                    <h2 style={{fontFamily:'Bricolage Grotesque, serif', fontSize:24, letterSpacing:'-0.02em', margin:'6px 0 6px', fontWeight:500}}>NIN verification</h2>
+                    <p style={{fontSize:13, color:'#5A6B62', margin:'0 0 20px', lineHeight:1.5}}>Your National Identification Number is verified instantly via NIMC.</p>
+                    <Field label="NIN (11 digits)">
+                      <input placeholder="Enter your NIN" style={inputCss}/>
+                    </Field>
+                    <div style={{padding:'12px 14px', background:'#E3F2EA', borderRadius:14, display:'flex', gap:10, alignItems:'flex-start', marginTop:8}}>
+                      <Icon name="shield" size={16} color="#074430"/>
+                      <div style={{fontSize:12, color:'#074430', lineHeight:1.5}}>
+                        <b>Tier 1</b> unlocks ₦50k/day limit — enough to join most circles.
+                      </div>
+                    </div>
+                    <div style={{marginTop:16, padding:'10px 14px', background:'rgba(14,21,17,0.03)', borderRadius:12}}>
+                      <div style={{fontSize:11, fontWeight:700, color:'#5A6B62', letterSpacing:'0.1em', textTransform:'uppercase', marginBottom:8}}>All tiers</div>
+                      {[
+                        {tier:'Tier 1 · NIN', limit:'₦50k/day', desc:'Join circles, make contributions'},
+                        {tier:'Tier 2 · BVN', limit:'₦200k/day', desc:'Create circles, higher limits'},
+                        {tier:'Tier 3 · Selfie + PoA', limit:'₦5M/day', desc:'Loans, maximum limits'},
+                      ].map((t,i)=>(
+                        <div key={i} style={{display:'flex', alignItems:'center', gap:10, padding:'8px 0', borderBottom: i<2 ? '1px solid rgba(14,21,17,0.05)' : 'none'}}>
+                          <div style={{width:8, height:8, borderRadius:'50%', background: i===0 ? '#D69E2E' : 'rgba(14,21,17,0.1)'}}/>
+                          <div style={{flex:1}}>
+                            <div style={{fontSize:12, fontWeight:600}}>{t.tier}</div>
+                            <div style={{fontSize:11, color:'#5A6B62'}}>{t.desc}</div>
+                          </div>
+                          <div style={{fontSize:11, fontWeight:700, color:'#0E1511', fontFamily:'Bricolage Grotesque, serif'}}>{t.limit}</div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                  <div style={{padding:'12px 18px 16px', marginTop:'auto', borderTop:'1px solid rgba(14,21,17,0.06)'}}>
+                    <Button variant="ink" full>Verify NIN</Button>
+                  </div>
+                </Screen>
+              </Phone>
+            </div>
+          </>
+        ) : (
+          <>
+            {/* Verified: Mode Picker */}
+            <div className="phone-wrapper">
+              <div style={{display:'flex', alignItems:'center', gap:8}}>
+                <span className="phone-label">Mode Picker</span>
+                <span className="state-pill verified">Tier {kycTier}</span>
+              </div>
+              <Phone>
+                <ScreenCreateModePicker goTo={noop} onPick={(mode) => {
+                  setVerifiedScreen(mode);
+                  setRotatingStep(0);
+                }}/>
+              </Phone>
+            </div>
+
+            {/* Verified: Active creation flow */}
+            <div className="phone-wrapper">
+              <div style={{display:'flex', alignItems:'center', gap:8}}>
+                <span className="phone-label">
+                  {verifiedScreen === 'picker' ? 'Select a mode →' : verifiedScreen === 'rotating' ? 'Rotating Flow' : 'Pool Flow'}
+                </span>
+                <span className="state-pill verified">Tier {kycTier}</span>
+              </div>
+              <Phone>
+                {verifiedScreen === 'picker' ? (
+                  <Screen>
+                    <div style={{flex:1, display:'flex', flexDirection:'column', justifyContent:'center', alignItems:'center', padding:32, textAlign:'center'}}>
+                      <div style={{
+                        width:72, height:72, borderRadius:22,
+                        background:'#E3F2EA', display:'grid', placeItems:'center', marginBottom:20,
+                      }}>
+                        <Icon name="chevR" size={28} color="#0D5B3F"/>
+                      </div>
+                      <h2 style={{fontFamily:'Bricolage Grotesque, serif', fontSize:22, letterSpacing:'-0.02em', fontWeight:500, marginBottom:8}}>
+                        Pick a circle type
+                      </h2>
+                      <p style={{fontSize:13, color:'#5A6B62', lineHeight:1.5}}>
+                        Tap "Rotating circle" or "Pool toward a goal" on the left phone to see the creation flow.
+                      </p>
+                    </div>
+                  </Screen>
+                ) : (
+                  <ScreenCreateRotating
+                    goTo={(s)=>{ if(s==='done') { setVerifiedScreen('picker'); setRotatingStep(0); }}}
+                    onBack={()=>{ setVerifiedScreen('picker'); setRotatingStep(0); }}
+                    initialStep={0}
+                  />
+                )}
+              </Phone>
+            </div>
+          </>
+        )}
+      </div>
+
+      {/* Annotation */}
+      <div className="annotation">
+        <h3>{annotationContent.title}</h3>
+        {annotationContent.body}
+      </div>
+    </>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById('phones-row').parentElement.querySelector('#phones-row') ? document.getElementById('phones-row') : document.createElement('div')).render(null);
+
+// Mount into our containers
+function MountedApp() {
+  return <App/>;
+}
+
+// We need a single mount point that controls all three sections
+const container = document.createElement('div');
+document.querySelector('.main .section-header').after(container);
+
+// Remove the placeholder elements
+document.getElementById('flow-diagram').remove();
+document.getElementById('phones-row').remove();
+document.getElementById('annotation').remove();
+
+ReactDOM.createRoot(container).render(<MountedApp/>);
+</script>
+
+</body>
+</html>
